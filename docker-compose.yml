@@ -1,0 +1,23 @@
+services:
+  app:
+    build: ./app
+    container_name: app
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+    healthcheck:
+      test: ["CMD", "wget", "-O-", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./site:/usr/share/nginx/html
+    depends_on:
+      app:
+        condition: service_healthy
